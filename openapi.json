@@ -1,0 +1,480 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "YT Status",
+    "version": "0.1.0",
+    "description": "Private, read-only channel analytics. Do not treat missing dates or segments as zero. Google credentials never sent to clients."
+  },
+  "servers": [
+    {
+      "url": "https://9hjuow3bth.execute-api.ap-south-1.amazonaws.com"
+    }
+  ],
+  "paths": {
+    "/api/youtube/channel": {
+      "get": {
+        "operationId": "getYouTubeChannel",
+        "summary": "Get the authenticated YouTube channel profile and lifetime counters",
+        "parameters": [],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "statistics": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/overview": {
+      "get": {
+        "operationId": "getYouTubeOverview",
+        "summary": "Get aggregated metrics for a date range",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/daily": {
+      "get": {
+        "operationId": "getYouTubeDaily",
+        "summary": "Get daily activity rows",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/videos": {
+      "get": {
+        "operationId": "getYouTubeVideos",
+        "summary": "Get top videos and titles sorted by a selected metric",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "views",
+                "estimatedMinutesWatched",
+                "subscribersGained",
+                "subscribersLost"
+              ],
+              "default": "views"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/audience": {
+      "get": {
+        "operationId": "getYouTubeAudience",
+        "summary": "Get country-level viewing activity",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/traffic": {
+      "get": {
+        "operationId": "getYouTubeTraffic",
+        "summary": "Get traffic source viewing activity",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    },
+    "/api/youtube/revenue": {
+      "get": {
+        "operationId": "getYouTubeRevenue",
+        "summary": "Get daily estimated revenue in USD; requires monetary authorization and ENABLE_REVENUE",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "Pacific-time date, YYYY-MM-DD; defaults to recent 30-day window ending 3 days ago",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "privateBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read-only result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer key"
+          },
+          "403": {
+            "description": "Insufficient scope or revenue disabled"
+          },
+          "503": {
+            "description": "Google OAuth not configured or needs renewal"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "privateBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Report": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "views": {
+                  "type": "integer"
+                },
+                "estimatedMinutesWatched": {
+                  "type": "number"
+                },
+                "averageViewDuration": {
+                  "type": "number"
+                },
+                "subscribersGained": {
+                  "type": "integer"
+                },
+                "subscribersLost": {
+                  "type": "integer"
+                },
+                "video": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "country": {
+                  "type": "string"
+                },
+                "insightTrafficSourceType": {
+                  "type": "string"
+                },
+                "estimatedRevenue": {
+                  "type": "number"
+                },
+                "estimatedAdRevenue": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
