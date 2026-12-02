@@ -1,3 +1,6 @@
-# yt_status
-
-Personal YouTube analytics dashboard. GitHub Pages frontend and AWS Lambda read-only backend. Google OAuth credentials must never be committed. Enter a separate API bearer key in the dashboard at runtime. Deployment and Google OAuth configuration are required before live data is available.
+# YT Status
+Personal read-only YouTube analytics dashboard. Backend: Python Lambda Function URL, frontend: static HTML (also served by Lambda). No database, no third-party browser scripts. Never commit Google credentials or the private API bearer key.
+## Setup
+AWS region ap-south-1, function yt-status-api. Environment: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, YOUTUBE_API_KEY (random >=32 chars), ENABLE_REVENUE (false by default). Google OAuth testing refresh tokens generally expire after seven days. All reports require Authorization: Bearer <key>. /health is public and returns service version only. GitHub Pages: Settings > Pages > Deploy from a branch > main /docs. For the static page, enter the exact Lambda HTTPS root URL. Google values must be set in Lambda Console, never in GitHub. 
+## API
+GET /api/youtube/channel, /overview, /daily, /videos, /audience, /traffic, /revenue (each under /api/youtube/). Date parameters startDate and endDate YYYY-MM-DD; default 30 days ending three days ago, Pacific time. Daily/revenue max 366 days; other reports max 3660. videos limit 1–50 and sort views, estimatedMinutesWatched, subscribersGained, subscribersLost. Revenue USD, opt-in. Missing dates/segments are not zero. Read-only, no data storage. The API can later be integrated with an authenticated ChatGPT app; this is not yet an installed connector.
