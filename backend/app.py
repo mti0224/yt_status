@@ -18,7 +18,7 @@ def reply(status, data, content_type="application/json; charset=utf-8"):
     return {"statusCode": status, "headers": {"Content-Type":content_type,
         "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
         "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY",
-        "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.lambda-url.ap-south-1.on.aws; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"},
+        "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.execute-api.ap-south-1.amazonaws.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"},
         "body":json.dumps(data,ensure_ascii=False) if content_type.startswith("application/json") else data}
 
 def fetch(url, params=None, form=None, token=None):
