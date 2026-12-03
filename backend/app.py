@@ -3,7 +3,7 @@ from datetime import date, timedelta, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 BASE = "https://youtubeanalytics.googleapis.com/v2/reports"
 DATA = "https://www.googleapis.com/youtube/v3/"
 ORIGIN = "https://yt-status.warmycat.com"
@@ -57,9 +57,16 @@ def dates(q, report):
         end=date.fromisoformat(q.get("endDate") or str(today-timedelta(days=3)))
         start=date.fromisoformat(q.get("startDate") or str(end-timedelta(days=29)))
     except (ValueError,TypeError): raise ApiError(400,"INVALID_DATE","Use YYYY-MM-DD.")
-    max_days=366 if report in ("daily","revenue") else 3660
-    if start>end or end>today or (end-start).days>=max_days:
-        raise ApiError(400,"INVALID_DATE_RANGE",f"Choose a valid date range of at most {max_days} days.")
+    granularity=q.get("granularity","day")
+    if report in ("daily","revenue") and granularity not in ("day","month"):
+        raise ApiError(400,"INVALID_GRANULARITY","Use day or month.")
+    if start>end or end>today or start<date(2005,1,1):
+        raise ApiError(400,"INVALID_DATE_RANGE","Choose a valid date range from 2005 onward, ending no later than today.")
+    if report in ("daily","revenue"):
+        if granularity=="day" and (end-start).days>=366:
+            raise ApiError(400,"INVALID_DATE_RANGE","Daily requests allow at most 366 days; split longer ranges.")
+        if granularity=="month" and (start.day!=1 or end.day!=1):
+            raise ApiError(400,"INVALID_MONTH_RANGE","Monthly requests require the first day of each boundary month.")
     return str(start),str(end)
 
 def analytics(token,start,end,metrics,dimensions=None,sort=None,limit=None):
@@ -88,7 +95,9 @@ def report_data(report,q):
         raise ApiError(400,"INVALID_SORT","Unsupported sort metric.")
     t=access_token()
     if report=="overview": rows=analytics(t,start,end,METRICS)
-    elif report=="daily": rows=analytics(t,start,end,METRICS,"day","day")
+    elif report=="daily":
+        dimension=q.get("granularity","day")
+        rows=analytics(t,start,end,METRICS,dimension,dimension)
     elif report=="videos":
         rows=analytics(t,start,end,"views,estimatedMinutesWatched,subscribersGained,subscribersLost","video","-"+sort,limit)
         if rows:
@@ -97,7 +106,9 @@ def report_data(report,q):
             for row in rows:row["title"]=titles.get(row["video"])
     elif report=="audience":rows=analytics(t,start,end,"views,estimatedMinutesWatched","country","-views")
     elif report=="traffic":rows=analytics(t,start,end,"views,estimatedMinutesWatched","insightTrafficSourceType","-views")
-    elif report=="revenue":rows=analytics(t,start,end,"estimatedRevenue,estimatedAdRevenue","day","day")
+    elif report=="revenue":
+        dimension=q.get("granularity","day")
+        rows=analytics(t,start,end,"estimatedRevenue,estimatedAdRevenue",dimension,dimension)
     return {"startDate":start,"endDate":end,"timeZone":"America/Los_Angeles","currency":"USD" if report=="revenue" else None,"rows":rows,"note":"Latest days and low-volume segments may be omitted by YouTube; missing is not zero."}
 
 def handler(event,context):
