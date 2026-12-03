@@ -3,10 +3,10 @@ from datetime import date, timedelta, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 BASE = "https://youtubeanalytics.googleapis.com/v2/reports"
 DATA = "https://www.googleapis.com/youtube/v3/"
-ORIGIN = "https://mti0224.github.io"
+ORIGIN = "https://yt-status.warmycat.com"
 METRICS = "views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost"
 TOKEN = ("", 0)
 
@@ -21,7 +21,7 @@ def reply(status, data, content_type="application/json; charset=utf-8"):
         "Access-Control-Allow-Headers":"authorization, content-type, cache-control, pragma",
         "Access-Control-Max-Age":"300", "Vary":"Origin",
         "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY",
-        "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.execute-api.ap-south-1.amazonaws.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"},
+        "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://yt-status-api.warmycat.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"},
         "body":json.dumps(data,ensure_ascii=False) if content_type.startswith("application/json") else data}
 
 def fetch(url, params=None, form=None, token=None):
