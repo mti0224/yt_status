@@ -14,4 +14,15 @@ class Tests(unittest.TestCase):
  def test_date_validation(self): self.assertEqual(handler(ev("/api/youtube/daily","Bearer "+"a"*64,{"startDate":"invalid"}),None)["statusCode"],400)
  @patch.dict(os.environ,{"YOUTUBE_API_KEY":"a"*64},clear=True)
  def test_revenue_disabled(self): self.assertEqual(handler(ev("/api/youtube/revenue","Bearer "+"a"*64),None)["statusCode"],403)
+ def test_preflight_production(self):
+  event=ev("/api/youtube/channel",method="OPTIONS")
+  event["headers"]={"origin":"https://yt-status.warmycat.com","access-control-request-method":"GET","access-control-request-headers":"authorization"}
+  response=handler(event,None)
+  self.assertEqual(response["statusCode"],204)
+  self.assertEqual(response["headers"]["Access-Control-Allow-Origin"],"https://yt-status.warmycat.com")
+  self.assertEqual(response["body"],"")
+ def test_preflight_old_origin(self):
+  event=ev("/api/youtube/channel",method="OPTIONS")
+  event["headers"]={"origin":"https://mti0224.github.io","access-control-request-method":"GET","access-control-request-headers":"authorization"}
+  self.assertEqual(handler(event,None)["statusCode"],403)
 if __name__=="__main__":unittest.main()
