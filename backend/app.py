@@ -3,7 +3,7 @@ from datetime import date, timedelta, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 BASE = "https://youtubeanalytics.googleapis.com/v2/reports"
 DATA = "https://www.googleapis.com/youtube/v3/"
 ORIGIN = "https://mti0224.github.io"
@@ -17,6 +17,9 @@ class ApiError(Exception):
 def reply(status, data, content_type="application/json; charset=utf-8"):
     return {"statusCode": status, "headers": {"Content-Type":content_type,
         "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+        "Access-Control-Allow-Origin":ORIGIN, "Access-Control-Allow-Methods":"GET, OPTIONS",
+        "Access-Control-Allow-Headers":"authorization, content-type, cache-control, pragma",
+        "Access-Control-Max-Age":"300", "Vary":"Origin",
         "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY",
         "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.execute-api.ap-south-1.amazonaws.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"},
         "body":json.dumps(data,ensure_ascii=False) if content_type.startswith("application/json") else data}
@@ -101,6 +104,15 @@ def handler(event,context):
     try:
         path=event.get("rawPath","/").rstrip("/") or "/"
         method=event.get("requestContext",{}).get("http",{}).get("method","GET")
+        if method=="OPTIONS":
+            headers={k.lower():v for k,v in (event.get("headers") or {}).items()}
+            if headers.get("origin")!=ORIGIN or headers.get("access-control-request-method","").upper()!="GET":
+                return reply(403,{"error":{"code":"CORS_FORBIDDEN"}})
+            allowed={"authorization","content-type","cache-control","pragma"}
+            requested={h.strip().lower() for h in headers.get("access-control-request-headers","").split(",") if h.strip()}
+            if not requested.issubset(allowed):
+                return reply(403,{"error":{"code":"CORS_HEADERS_FORBIDDEN"}})
+            return reply(204,"","text/plain; charset=utf-8")
         if method!="GET":return reply(405,{"error":{"code":"METHOD_NOT_ALLOWED"}})
         if path=="/":return reply(200,Path(__file__).with_name("index.html").read_text(encoding="utf-8"),"text/html; charset=utf-8")
         if path=="/health":return reply(200,{"status":"ok","version":VERSION})
