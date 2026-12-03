@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://9hjuow3bth.execute-api.ap-south-1.amazonaws.com"
+      "url": "https://yt-status-api.warmycat.com"
     }
   ],
   "paths": {
