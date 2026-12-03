@@ -2,17 +2,17 @@
 :root{color-scheme:dark;--bg:#101116;--card:#1b1d25;--line:#30333f;--muted:#a4a9b7;--red:#ff5b65}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f6f8;font:15px/1.6 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 18px 60px}header{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{background:var(--red);border-radius:10px;padding:5px 13px;font-weight:800}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:18px;margin-bottom:12px}.muted,small{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;color:var(--muted);font-size:13px;flex:1;min-width:140px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;background:#11131b;color:inherit;padding:10px;min-width:0}button{background:var(--red);color:#141414;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{font-size:26px;font-weight:750;overflow-wrap:anywhere}.grid .card{margin-bottom:14px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);white-space:nowrap}td:not(:first-child){white-space:nowrap}svg{width:100%;height:220px}.error{color:#ff9c9c;white-space:pre-wrap}.status{margin-top:10px}.bar{height:6px;background:#343746;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--red)}.row{margin:12px 0}.row>div:first-child{display:flex;justify-content:space-between;gap:12px}a{color:#ffa6ad}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.twocol{grid-template-columns:1fr}}
 .chart-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 12px}.chart-controls label{max-width:220px}.chart-controls select{width:100%}.chart-wrap{overflow:hidden}.chart-wrap svg{height:auto;min-height:220px;max-height:360px;display:block}.chart-wrap svg [tabindex]:focus{outline:none;stroke:#fff;stroke-width:2}.month-help{margin-top:8px}.trend-table{margin-top:12px}.trend-table[hidden]{display:none}.trend-table td:last-child,.trend-table th:last-child{text-align:right}
 </style></head><body><main><header><span class="logo">▶</span><div><h1>YT Status</h1><p class="muted">WarmyCat · 私人頻道數據分析</p></div></header>
-<section class="card"><h2>連線與日期設定</h2><div class="controls"><label>API 端點<input id="endpoint" type="url" value="https://yt-status-api.warmycat.com" readonly aria-label="AWS API 端點"></label><label>私人 API Key<input id="key" type="password" autocomplete="off" placeholder="Bearer API Key"></label><label>開始日期<input id="start" type="date"></label><label>結束日期<input id="end" type="date"></label><label>快速區間<select id="period"><option value="30">最近 30 天</option><option value="7">最近 7 天</option><option value="90">最近 90 天</option><option value="365">最近 365 天</option><option value="latestMonth">最新資料月份</option><option value="previousMonth">上一個完整月</option><option value="12months">最近 12 個月</option><option value="year">今年至今</option><option value="month">指定月份</option><option value="custom">自訂日期</option></select></label><label>指定月份<input id="month" type="month"></label><button id="load">讀取數據</button><button id="clear" type="button">清除</button></div><p class="muted status" id="status" role="status">輸入私人 API Key 後讀取真實資料。密鑰僅留在此頁記憶體，不寫入瀏覽器儲存空間。</p></section>
+<section class="card"><h2>連線與日期設定</h2><div class="controls"><label>API 端點<input id="endpoint" type="url" value="https://yt-status-api.warmycat.com" readonly aria-label="AWS API 端點"></label><label>私人 API Key<input id="key" type="password" autocomplete="off" placeholder="Bearer API Key"></label><label>開始日期<input id="start" type="date"></label><label>結束日期<input id="end" type="date"></label><label>快速區間<select id="period"><option value="30">最近 30 天</option><option value="7">最近 7 天</option><option value="90">最近 90 天</option><option value="365">最近 365 天</option><option value="latestMonth">最新資料月份</option><option value="previousMonth">上一個完整月</option><option value="12months">最近 12 個月</option><option value="year">今年至今</option><option value="24months">最近 2 年</option><option value="36months">最近 3 年</option><option value="60months">最近 5 年</option><option value="120months">最近 10 年</option><option value="lifetime">頻道成立至今</option><option value="month">指定月份</option><option value="custom">自訂日期</option></select></label><label>指定月份<input id="month" type="month"></label><button id="load">讀取數據</button><button id="clear" type="button">清除</button></div><p class="muted status" id="status" role="status">輸入私人 API Key 後讀取真實資料。密鑰僅留在此頁記憶體，不寫入瀏覽器儲存空間。</p></section>
 <section class="card"><h2 id="channel">頻道資訊</h2><p id="channelstats" class="muted">尚未載入</p></section>
-<div class="grid" id="metrics"></div><section class="card"><h2 id="trendtitle">數據趨勢</h2><div class="chart-controls"><label>統計單位<select id="granularity"><option value="day">每日</option><option value="month">每月</option></select></label><label>圖表類型<select id="charttype"><option value="line">折線圖</option><option value="bar">長條圖</option></select></label><label>統計指標<select id="trendmetric"><option value="views">觀看次數</option><option value="estimatedMinutesWatched">觀看時數</option><option value="subscribersGained">新增訂閱</option><option value="subscribersLost">流失訂閱</option><option value="estimatedRevenue">預估收益（USD）</option></select></label></div><div id="chart" class="muted chart-wrap" aria-live="polite">尚未載入</div><small id="chartnote">YouTube 報表使用太平洋時間；最新資料可能延遲。</small><div id="monthlydetail" class="scroll trend-table" hidden><table><thead><tr><th>月份</th><th id="monthvaluehead">數值</th><th>已回傳天數／區間天數</th></tr></thead><tbody id="monthlyrows"></tbody></table></div></section>
+<div class="grid" id="metrics"></div><section class="card"><h2 id="trendtitle">數據趨勢</h2><div class="chart-controls"><label>統計單位<select id="granularity"><option value="day">每日</option><option value="month">每月</option><option value="year">每年</option></select></label><label>圖表類型<select id="charttype"><option value="line">折線圖</option><option value="bar">長條圖</option></select></label><label>統計指標<select id="trendmetric"><option value="views">觀看次數</option><option value="estimatedMinutesWatched">觀看時數</option><option value="subscribersGained">新增訂閱</option><option value="subscribersLost">流失訂閱</option><option value="estimatedRevenue">預估收益（USD）</option></select></label></div><div id="chart" class="muted chart-wrap" aria-live="polite">尚未載入</div><small id="chartnote">YouTube 報表使用太平洋時間；最新資料可能延遲。</small><div id="monthlydetail" class="scroll trend-table" hidden><table><thead><tr><th id="periodhead">月份</th><th id="monthvaluehead">數值</th><th id="coveragehead">資料覆蓋</th></tr></thead><tbody id="monthlyrows"></tbody></table></div></section>
 <section class="card"><h2>熱門影片</h2><div class="scroll"><table><thead><tr><th>影片</th><th>觀看</th><th>觀看時數</th><th>新增訂閱</th></tr></thead><tbody id="videos"></tbody></table></div><p class="muted" id="videonote"></p></section>
 <div class="twocol"><section class="card"><h2>觀眾地區</h2><div id="audience" class="muted">尚未載入</div></section><section class="card"><h2>流量來源</h2><div id="traffic" class="muted">尚未載入</div></section></div>
 <section class="card"><h2>預估收益（美元）</h2><p id="revenue" class="muted">尚未載入</p></section><footer class="muted">資料來源：YouTube Analytics API / Data API。私人資訊僅於授權查詢後呈現。</footer></main><script>
 'use strict';const $=id=>document.getElementById(id),fmt=n=>n==null?'—':Number(n).toLocaleString('zh-TW',{maximumFractionDigits:1});
 const definitions=[['觀看次數','views'],['觀看時數','estimatedMinutesWatched'],['新增訂閱','subscribersGained'],['流失訂閱','subscribersLost']];
 function cards(row={}){$('metrics').replaceChildren(...definitions.map(([label,k])=>{const el=document.createElement('div');el.className='card';const p=document.createElement('p');p.className='muted';p.textContent=label;const v=document.createElement('div');v.className='metric';v.textContent=fmt(k==='estimatedMinutesWatched'&&row[k]!=null?row[k]/60:row[k]);el.append(p,v);return el}))}
-let trendRange=null,trendRows=[],revenueRows=[],revenueError='';
-function reset(){trendRange=null;trendRows=[];revenueRows=[];revenueError='';$('monthlydetail').hidden=true;$('monthlyrows').replaceChildren();$('chartnote').textContent='YouTube 報表使用太平洋時間；最新資料可能延遲。';cards();$('channel').textContent='頻道資訊';$('channelstats').textContent='尚未載入';$('videos').replaceChildren();$('videonote').textContent='';for(const id of ['chart','audience','traffic','revenue'])$(id).textContent='尚未載入'}
+let trendRange=null,trendRows=[],revenueRows=[],revenueError='',trendSource='',channelStart=null,trendKey='',trendCache=new Map();
+function reset(){trendRange=null;trendRows=[];revenueRows=[];revenueError='';trendSource='';trendKey='';trendCache.clear();$('monthlydetail').hidden=true;$('monthlyrows').replaceChildren();$('chartnote').textContent='YouTube 報表使用太平洋時間；最新資料可能延遲。';cards();$('channel').textContent='頻道資訊';$('channelstats').textContent='尚未載入';$('videos').replaceChildren();$('videonote').textContent='';for(const id of ['chart','audience','traffic','revenue'])$(id).textContent='尚未載入'}
 function dateISO(d){return d.toISOString().slice(0,10)}
 function monthBounds(month,cutoff){
   if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return null;
@@ -22,63 +22,119 @@ function monthBounds(month,cutoff){
   if(first>cutoff)return null;
   return [first,last<cutoff?last:cutoff];
 }
-function trendBuckets(rows,start,end,unit,metric){
-  const key=d=>unit==='month'?d.slice(0,7):d, buckets=new Map();
-  for(let d=new Date(start+'T00:00:00Z');dateISO(d)<=end;d.setUTCDate(d.getUTCDate()+1)){
-    const k=key(dateISO(d));if(!buckets.has(k))buckets.set(k,{label:k,value:null,days:0,expected:0});
-    buckets.get(k).expected++;
+function planTrend(start,end,unit){
+ const iso=d=>d.toISOString().slice(0,10),shift=(v,n)=>{let d=new Date(v+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)},monthEnd=v=>{let d=new Date(v.slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,0);return iso(d)};
+ const jobs=[];
+ if(unit==='day'){
+  for(let a=start;a<=end;){let b=shift(a,365);if(b>end)b=end;jobs.push({start:a,end:b,dimension:'day'});a=shift(b,1)}
+ }else{
+  let a=start;
+  if(a.slice(8)!=='01'){let b=monthEnd(a);if(b>end)b=end;jobs.push({start:a,end:b,dimension:'day'});a=shift(b,1)}
+  if(a<=end){const lastFull=end===monthEnd(end)?end:shift(end.slice(0,7)+'-01',-1);
+   if(a<=lastFull){jobs.push({start:a,end:lastFull.slice(0,7)+'-01',dimension:'month'});a=shift(lastFull,1)}
+   if(a<=end)jobs.push({start:a,end,dimension:'day'});
   }
-  const seen=new Set();
-  for(const row of rows){
-    if(typeof row.day!=='string'||row.day<start||row.day>end||seen.has(row.day)||row[metric]==null||!Number.isFinite(Number(row[metric])))continue;
-    const b=buckets.get(key(row.day));if(!b)continue;
-    seen.add(row.day);b.days++;b.value=(b.value??0)+Number(row[metric])/(metric==='estimatedMinutesWatched'?60:1);
-  }
-  return [...buckets.values()];
+ }
+ return jobs;
 }
-function pacificToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>p.find(x=>x.type===t).value;return get('year')+'-'+get('month')+'-'+get('day')}
+function trendBuckets(rows,start,end,unit,metric){
+ const key=d=>unit==='year'?d.slice(0,4):unit==='month'?d.slice(0,7):d, buckets=new Map();
+ const iso=d=>d.toISOString().slice(0,10);
+ for(let d=new Date(start+'T00:00:00Z');iso(d)<=end;d.setUTCDate(d.getUTCDate()+1)){
+  const date=iso(d),k=key(date);
+  if(!buckets.has(k))buckets.set(k,{label:k,value:null,days:0,expected:0,months:new Set(),reportedMonths:new Set(),native:false});
+  const b=buckets.get(k);b.expected++;b.months.add(date.slice(0,7));
+ }
+ const seen=new Set();
+ for(const row of rows){
+  const monthly=typeof row.month==='string',period=monthly?row.month.slice(0,7):row.day;
+  if(typeof period!=='string'||(monthly?unit==='day'||period<start.slice(0,7)||period>end.slice(0,7):period<start||period>end)||seen.has((monthly?'m':'d')+period)||row[metric]==null||!Number.isFinite(Number(row[metric])))continue;
+  const b=buckets.get(key(period));if(!b)continue;
+  seen.add((monthly?'m':'d')+period);b.reportedMonths.add(period.slice(0,7));if(monthly)b.native=true;else b.days++;
+  b.value=(b.value??0)+Number(row[metric])/(metric==='estimatedMinutesWatched'?60:1);
+ }
+ return [...buckets.values()];
+}
+function pacificDate(value=new Date()){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);const get=t=>p.find(x=>x.type===t).value;return get('year')+'-'+get('month')+'-'+get('day')}
+function pacificToday(){return pacificDate()}
 function shiftDate(day,offset){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return dateISO(d)}
 function shiftMonth(month,offset){const d=new Date(month+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+offset);return dateISO(d).slice(0,7)}
 function cutoffDate(){return shiftDate(pacificToday(),-3)}
-function setRange(start,end,unit){$('start').value=start;$('end').value=end;$('month').value=start.slice(0,7);if(unit){$('granularity').value=unit;renderTrend()}}
-function period(){const end=cutoffDate(),latest=end.slice(0,7),p=$('period').value;$('month').max=latest;$('start').max=pacificToday();$('end').max=pacificToday();if(p==='custom')return;if(p==='latestMonth'||p==='previousMonth'||p==='month'){let m=p==='latestMonth'?latest:p==='previousMonth'?shiftMonth(pacificToday().slice(0,7),-1):$('month').value;const bounds=monthBounds(m,end);if(!bounds){$('status').textContent='請選擇有可查資料的月份。';return}setRange(...bounds,'day');return}if(p==='12months'){setRange(shiftMonth(latest,-11)+'-01',end,'month');return}if(p==='year'){setRange(end.slice(0,4)+'-01-01',end,'month');return}setRange(shiftDate(end,1-Number(p)),end,'day')}
+function setRange(start,end,unit){$('start').value=start;$('end').value=end;$('month').value=start.slice(0,7);if(unit){$('granularity').value=unit;}}
+function period(){const end=cutoffDate(),latest=end.slice(0,7),p=$('period').value;$('month').max=latest;$('start').max=pacificToday();$('end').max=pacificToday();if(p==='custom')return;if(p==='lifetime'){if(channelStart){setRange(channelStart,end,'year')}else{$('start').value='';$('end').value=end;$('granularity').value='year';$('status').textContent='按讀取數據後將自動取得頻道成立日期。'}return}if(p==='latestMonth'||p==='previousMonth'||p==='month'){let m=p==='latestMonth'?latest:p==='previousMonth'?shiftMonth(pacificToday().slice(0,7),-1):$('month').value;const bounds=monthBounds(m,end);if(!bounds){$('status').textContent='請選擇有可查資料的月份。';return}setRange(...bounds,'day');return}if(/^(12|24|36|60|120)months$/.test(p)){const count=parseInt(p,10);setRange(shiftMonth(latest,1-count)+'-01',end,count>=60?'year':'month');return}if(p==='year'){setRange(end.slice(0,4)+'-01-01',end,'month');return}setRange(shiftDate(end,1-Number(p)),end,'day')}
 $('period').onchange=period;$('month').onchange=()=>{$('period').value='month';period()};for(const id of ['start','end'])$(id).onchange=()=>{$('period').value='custom';if($('start').value)$('month').value=$('start').value.slice(0,7)};
-for(const id of ['granularity','charttype','trendmetric'])$(id).onchange=renderTrend;
+$('charttype').onchange=renderTrend;$('trendmetric').onchange=renderTrend;$('granularity').onchange=changeGranularity;
 period();cards();
 const API_BASE='https://yt-status-api.warmycat.com';
 $('endpoint').value=API_BASE;
 function endpoint(){return API_BASE}
-async function get(base,key,report,query){let r;try{r=await fetch(base+'/api/youtube/'+report+(query?'?'+query:''),{headers:{Authorization:'Bearer '+key},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)})}catch(e){if(e instanceof TypeError)throw Error('無法連線至 AWS API（網路或 CORS）：'+location.origin);throw e}const j=await r.json();if(!r.ok)throw Error(j.error?.message||j.error?.code||'HTTP '+r.status);return j}
+let lastRequest=0;async function get(base,key,report,query){const wait=Math.max(0,550-(Date.now()-lastRequest));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));lastRequest=Date.now();let r;try{r=await fetch(base+'/api/youtube/'+report+(query?'?'+query:''),{headers:{Authorization:'Bearer '+key},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)})}catch(e){if(e instanceof TypeError)throw Error('無法連線至 AWS API（網路或 CORS）：'+location.origin);throw e}const j=await r.json();if(!r.ok)throw Error(j.error?.message||j.error?.code||'HTTP '+r.status);return j}
 function renderTrend(){
  const host=$('chart'),unit=$('granularity').value,type=$('charttype').value,metric=$('trendmetric').value,label=$('trendmetric').selectedOptions[0].textContent;
- $('trendtitle').textContent=(unit==='month'?'每月':'每日')+label;
+ $('trendtitle').textContent=({day:'每日',month:'每月',year:'每年'}[unit])+label;
  $('monthlydetail').hidden=true;$('monthlyrows').replaceChildren();
- if(!trendRange){return}
+ if(!trendRange){return}if(unit==='day'&&trendSource!=='day'){host.textContent='請載入每日明細。';return}
  host.replaceChildren();const [start,end]=trendRange,rows=metric==='estimatedRevenue'?revenueRows:trendRows;
  const data=trendBuckets(rows,start,end,unit,metric),known=data.filter(x=>x.value!==null);
  if(!known.length){host.textContent=metric==='estimatedRevenue'&&revenueError?revenueError:'無可用資料';$('chartnote').textContent='未回傳日期不視為 0。';return}
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 800 260');svg.setAttribute('role','img');svg.setAttribute('aria-label',$('trendtitle').textContent+(type==='bar'?'長條圖':'折線圖'));
  const node=(tag,attrs,text,parent=svg)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!=null)el.textContent=text;parent.append(el);return el};
- const left=78,right=786,top=18,bottom=222,step=(right-left)/data.length,max=Math.max(1,...known.map(d=>d.value)),x=i=>left+step*(i+.5),y=v=>bottom-(bottom-top)*v/max;
+ const left=78,right=786,top=18,bottom=222,step=(right-left)/data.length,max=Math.max(1,...known.map(d=>d.value)),min=Math.min(0,...known.map(d=>d.value)),x=i=>left+step*(i+.5),y=v=>bottom-(bottom-top)*(v-min)/(max-min);
  const valueText=v=>metric==='estimatedRevenue'?Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v);
- for(let i=0;i<=4;i++){const v=max*(4-i)/4,yy=y(v);node('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#30333f'});node('text',{x:left-8,y:yy+4,fill:'#a4a9b7','text-anchor':'end','font-size':11},valueText(v))}
+ for(let i=0;i<=4;i++){const v=max-(max-min)*i/4,yy=y(v);node('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#30333f'});node('text',{x:left-8,y:yy+4,fill:'#a4a9b7','text-anchor':'end','font-size':11},valueText(v))}
  const ticks=new Set([0,data.length-1]);for(let i=1;i<6;i++)ticks.add(Math.round(i*(data.length-1)/6));
  for(const i of [...ticks].sort((a,b)=>a-b)){if(i!==0&&i!==data.length-1&&(i*step<62||(data.length-1-i)*step<62))continue;node('text',{x:x(i),y:246,fill:'#a4a9b7','font-size':11,'text-anchor':i===0?'start':i===data.length-1?'end':'middle'},data[i].label)}
- const tip=(el,d)=>node('title',{},d.label+'：'+valueText(d.value)+(unit==='month'?'（'+d.days+'/'+d.expected+' 天）':''),el);
+ const tip=(el,d)=>node('title',{},d.label+'：'+valueText(d.value),el);
  if(type==='bar'){
-   data.forEach((d,i)=>{if(d.value===null)return;const w=Math.min(54,step*.72),h=bottom-y(d.value),el=node('rect',{x:x(i)-w/2,y:h===0?bottom-1:y(d.value),width:w,height:Math.max(1,h),fill:'#ff5b65',rx:Math.min(3,w/3),tabindex:0,'aria-label':d.label+' '+valueText(d.value)});tip(el,d)})
+   if(data.length>366){let path='';data.forEach((d,i)=>{if(d.value!==null)path+='M'+x(i)+' '+y(0)+'V'+y(d.value)});node('path',{d:path,stroke:'#ff5b65','stroke-width':Math.max(.2,step*.72),fill:'none'})}else data.forEach((d,i)=>{if(d.value===null)return;const w=Math.min(54,step*.72),zero=y(0),h=Math.abs(zero-y(d.value)),el=node('rect',{x:x(i)-w/2,y:Math.min(zero,y(d.value)),width:w,height:Math.max(1,h),fill:'#ff5b65',rx:Math.min(3,w/3),tabindex:0,'aria-label':d.label+' '+valueText(d.value)});tip(el,d)})
  }else{
    let group=[];const flush=()=>{if(group.length>1)node('polyline',{points:group.join(' '),fill:'none',stroke:'#ff5b65','stroke-width':2.5,'stroke-linejoin':'round'});group=[]};
    data.forEach((d,i)=>{if(d.value===null){flush();return}group.push(x(i)+','+y(d.value))});flush();
-   data.forEach((d,i)=>{if(d.value===null)return;const el=node('circle',{cx:x(i),cy:y(d.value),r:data.length>90?2:3.5,fill:'#ff5b65',tabindex:0,'aria-label':d.label+' '+valueText(d.value)});tip(el,d)})
+   if(data.length<=366)data.forEach((d,i)=>{if(d.value===null)return;const el=node('circle',{cx:x(i),cy:y(d.value),r:data.length>90?2:3.5,fill:'#ff5b65',tabindex:0,'aria-label':d.label+' '+valueText(d.value)});tip(el,d)})
  }
  host.append(svg);
- const received=known.reduce((n,d)=>n+d.days,0),expected=data.reduce((n,d)=>n+d.expected,0);
- $('chartnote').textContent=start+' 至 '+end+' · 已回傳 '+received+'/'+expected+' 天。'+(unit==='month'?'每月加總所選區間內已回傳的每日資料；部分月份可能不完整。':'')+'未回傳日期不視為 0。';
- if(unit==='month'){$('monthlydetail').hidden=false;$('monthvaluehead').textContent=label;for(const d of data){const tr=document.createElement('tr');for(const v of [d.label,d.value===null?'—':valueText(d.value),d.days+' / '+d.expected]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('monthlyrows').append(tr)}}
+ const native=known.some(d=>d.native);
+ const coverage=d=>d.native||unit==='year'?d.reportedMonths.size+' / '+d.months.size+' 個月有資料':d.days+' / '+d.expected+' 天';
+ $('chartnote').textContent=start+' 至 '+end+' · '+(native?'完整月份採 YouTube 原生月報；首尾不完整月份以每日加總。月報不提供實際涵蓋天數。':'以已回傳的每日資料加總。')+' 未回傳區間不視為 0；最新月份或年份可能不完整。';
+ if(unit!=='day'){$('monthlydetail').hidden=false;$('periodhead').textContent=unit==='year'?'年份':'月份';$('monthvaluehead').textContent=label;for(const d of data){const tr=document.createElement('tr');for(const v of [d.label,d.value===null?'—':valueText(d.value),coverage(d)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('monthlyrows').append(tr)}}
+ if(data.length>366){const tooltip=document.createElement('p');tooltip.className='muted';tooltip.textContent='移動游標查看各日數值';host.append(tooltip);svg.addEventListener('pointermove',event=>{const box=svg.getBoundingClientRect(),px=(event.clientX-box.left)*800/box.width,i=Math.min(data.length-1,Math.max(0,Math.floor((px-left)/step))),d=data[i];tooltip.textContent=d.label+'：'+(d.value===null?'未回傳':valueText(d.value))})}
 }
 function video(rows){$('videos').replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const v of [r.title||r.video,fmt(r.views),fmt(r.estimatedMinutesWatched/60),fmt(r.subscribersGained)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('videos').append(tr)}$('videonote').textContent=rows.length?'依觀看次數排序':'無可用資料'}
 function bars(id,rows,k){const host=$(id);host.replaceChildren();if(!rows.length){host.textContent='無可用資料';return}const top=Math.max(1,...rows.map(r=>r.views));for(const r of rows.slice(0,15)){const div=document.createElement('div');div.className='row';const line=document.createElement('div');const a=document.createElement('span');let name=r[k];if(k==='country'){try{name=new Intl.DisplayNames(['zh-TW'],{type:'region'}).of(name)||name}catch{}}a.textContent=name;const b=document.createElement('span');b.textContent=fmt(r.views);line.append(a,b);const bar=document.createElement('div');bar.className='bar';const i=document.createElement('i');i.style.width=100*r.views/top+'%';bar.append(i);div.append(line,bar);host.append(div)}}
-let busy=false;$('clear').onclick=()=>{if(busy)return;$('key').value='';reset();$('status').className='muted status';$('status').textContent='已清除金鑰與畫面資料。'};
-$('load').onclick=async()=>{if(busy)return;busy=true;$('load').disabled=true;$('clear').disabled=true;reset();$('status').className='muted status';$('status').textContent='讀取中…';try{const base=endpoint(),key=$('key').value.trim();if(key.length<32)throw Error('請輸入私人 API Key。');const start=$('start').value,end=$('end').value;if(!start||!end||start>end||end>pacificToday())throw Error('請確認日期區間（不得晚於太平洋時間今日）。');if((Date.parse(end)-Date.parse(start))/86400000>=366)throw Error('單次完整報表最多 366 天，請縮小日期區間。');trendRange=[start,end];const q=new URLSearchParams({startDate:start,endDate:end}).toString();const jobs=[['channel',null,r=>{$('channel').textContent=r.title;$('channelstats').textContent='訂閱 '+fmt(r.statistics.subscriberCount)+' · 影片 '+fmt(r.statistics.videoCount)+' · 累計觀看 '+fmt(r.statistics.viewCount)}],['overview',q,r=>cards(r.rows[0])],['daily',q,r=>{trendRows=r.rows;renderTrend()}],['videos',q+'&limit=20',r=>video(r.rows)],['audience',q,r=>bars('audience',r.rows,'country')],['traffic',q,r=>bars('traffic',r.rows,'insightTrafficSourceType')],['revenue',q,r=>{revenueRows=r.rows;renderTrend();$('revenue').textContent=r.rows.length?'US$ '+fmt(r.rows.reduce((s,x)=>s+Number(x.estimatedRevenue),0))+' · '+r.rows.length+' 筆每日資料':'無可用資料'}]];const errors=[];for(const [name,query,render] of jobs){try{render(await get(base,key,name,query))}catch(e){if(name==='revenue'){revenueError=e.message;$('revenue').textContent=e.message;renderTrend()}else errors.push(name+': '+e.message);if(name==='channel'&&(e.message.includes('Bearer')||e.message.includes('無法連線至 AWS API')))break}}$('status').textContent=errors.length?errors.join('\n'):'讀取完成 · '+start+' 至 '+end;$('status').className=errors.length?'error status':'muted status'}catch(e){$('status').className='error status';$('status').textContent=e.message}finally{busy=false;$('load').disabled=false;$('clear').disabled=false}};
+let busy=false;
+function controlsBusy(value){busy=value;for(const id of ['load','clear','period','month','start','end','granularity','key'])$(id).disabled=value}
+function status(msg,error=false){$('status').className=error?'error status':'muted status';$('status').textContent=msg}
+function channelView(r){$('channel').textContent=r.title;$('channelstats').textContent='訂閱 '+fmt(r.statistics.subscriberCount)+' · 影片 '+fmt(r.statistics.videoCount)+' · 累計觀看 '+fmt(r.statistics.viewCount);if(r.publishedAt){const d=new Date(r.publishedAt);if(!Number.isNaN(d.getTime())){channelStart=pacificDate(d);$('start').min=channelStart;$('month').min=channelStart.slice(0,7)}}}
+async function trendFetch(key,source){
+ const [start,end]=trendRange;
+ const cacheId=start+'|'+end+'|'+source;
+ if(trendCache.has(cacheId)){const c=trendCache.get(cacheId);trendRows=c.activity;revenueRows=c.revenue;revenueError=c.revenueError;trendSource=source;return}
+ const plan=planTrend(start,end,source),activity=[],revenue=[];let revError='';
+ for(const [i,job] of plan.entries()){
+  status('讀取'+(source==='day'?'每日':'月')+'明細 '+(i+1)+' / '+plan.length+'…');
+  const q=new URLSearchParams({startDate:job.start,endDate:job.end,granularity:job.dimension}).toString();
+  const a=await get(endpoint(),key,'daily',q);activity.push(...a.rows);
+  if(!revError){try{const r=await get(endpoint(),key,'revenue',q);revenue.push(...r.rows)}catch(e){revError=e.message}}
+ }
+ trendRows=activity;revenueRows=revError?[]:revenue;revenueError=revError;trendSource=source;
+ trendCache.set(cacheId,{activity:trendRows,revenue:revenueRows,revenueError});
+}
+function renderRevenue(){$('revenue').textContent=revenueError?revenueError:revenueRows.length?'US$ '+Number(revenueRows.reduce((s,x)=>s+Number(x.estimatedRevenue),0)).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+revenueRows.length+' 筆時間區間資料':'無可用資料'}
+async function changeGranularity(){if(!trendRange){renderTrend();return}if(busy)return;const unit=$('granularity').value;if(unit!=='day'||trendSource==='day'){renderTrend();return}controlsBusy(true);try{if($('key').value.trim()!==trendKey)throw Error('金鑰已變更，請重新讀取數據。');await trendFetch(trendKey,'day');renderTrend();renderRevenue();status('讀取完成 · '+trendRange.join(' 至 '))}catch(e){status(e.message,true);renderTrend()}finally{controlsBusy(false)}}
+$('clear').onclick=()=>{if(busy)return;$('key').value='';reset();status('已清除金鑰與畫面資料。')};
+$('load').onclick=async()=>{if(busy)return;controlsBusy(true);reset();status('讀取中…');try{
+ const base=endpoint(),key=$('key').value.trim();if(key.length<32)throw Error('請輸入私人 API Key。');
+ const channel=await get(base,key,'channel',null);channelView(channel);
+ let start=$('start').value,end=$('end').value;const preset=$('period').value;
+ if(preset==='lifetime'){if(!channelStart)throw Error('無法取得頻道成立日期。');start=channelStart;end=cutoffDate();setRange(start,end,'year')}
+ else if(channelStart&&start<channelStart){start=channelStart;$('start').value=start;$('month').value=start.slice(0,7)}
+ if(!start||!end||start>end||end>pacificToday()||start<'2005-01-01')throw Error('請確認日期區間。');
+ trendRange=[start,end];trendKey=key;const days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
+ if(days>366&&$('granularity').value==='day')$('granularity').value='month';
+ const q=new URLSearchParams({startDate:start,endDate:end}).toString();
+ const errors=[],jobs=[['overview',q,r=>cards(r.rows[0])],['videos',q+'&limit=20',r=>video(r.rows)],['audience',q,r=>bars('audience',r.rows,'country')],['traffic',q,r=>bars('traffic',r.rows,'insightTrafficSourceType')]];
+ for(const [name,query,render] of jobs){try{status('讀取 '+name+'…');render(await get(base,key,name,query))}catch(e){errors.push(name+': '+e.message)}}
+ try{await trendFetch(key,$('granularity').value==='day'?'day':'month');renderTrend();renderRevenue();if(revenueError)errors.push('revenue: '+revenueError)}catch(e){errors.push('trend: '+e.message);$('chart').textContent=e.message}
+ status(errors.length?errors.join('\n'):'讀取完成 · '+start+' 至 '+end,errors.length>0)
+ }catch(e){status(e.message,true)}finally{controlsBusy(false)}};
 </script></body></html>
