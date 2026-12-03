@@ -126,11 +126,11 @@ $('load').onclick=async()=>{if(busy)return;controlsBusy(true);reset();status('�
  const base=endpoint(),key=$('key').value.trim();if(key.length<32)throw Error('請輸入私人 API Key。');
  const channel=await get(base,key,'channel',null);channelView(channel);
  let start=$('start').value,end=$('end').value;const preset=$('period').value;
- if(preset==='lifetime'){if(!channelStart)throw Error('無法取得頻道成立日期。');start=channelStart;end=cutoffDate();setRange(start,end,'year')}
- else if(channelStart&&start<channelStart){start=channelStart;$('start').value=start;$('month').value=start.slice(0,7)}
+ if(preset==='lifetime'){if(!channelStart)throw Error('無法取得頻道成立日期。');start=channelStart;end=cutoffDate();setRange(start,end)}
+ else if(channelStart&&start&&start<channelStart){start=channelStart;$('start').value=start;$('month').value=start.slice(0,7)}
  if(!start||!end||start>end||end>pacificToday()||start<'2005-01-01')throw Error('請確認日期區間。');
  trendRange=[start,end];trendKey=key;const days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
- if(days>366&&$('granularity').value==='day')$('granularity').value='month';
+
  const q=new URLSearchParams({startDate:start,endDate:end}).toString();
  const errors=[],jobs=[['overview',q,r=>cards(r.rows[0])],['videos',q+'&limit=20',r=>video(r.rows)],['audience',q,r=>bars('audience',r.rows,'country')],['traffic',q,r=>bars('traffic',r.rows,'insightTrafficSourceType')]];
  for(const [name,query,render] of jobs){try{status('讀取 '+name+'…');render(await get(base,key,name,query))}catch(e){errors.push(name+': '+e.message)}}
